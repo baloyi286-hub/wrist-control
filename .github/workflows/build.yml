@@ -1,0 +1,23 @@
+name: Build iPhone and Watch
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: xcodebuild -version && xcodebuild -showsdks
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Check gesture detector
+        run: swiftc Shared/RemoteCommand.swift Shared/GestureDetector.swift Tests/main.swift -o /tmp/gesture-tests && /tmp/gesture-tests
+      - name: Check bridge
+        run: python3 -m unittest discover -s bridge -v
+      - name: Generate Xcode project
+        run: bash setup.sh
+      - name: Build iPhone and embedded Watch app
+        run: xcodebuild -project WristControl.xcodeproj -scheme WristControl -destination 'generic/platform=iOS' CODE_SIGNING_ALLOWED=NO build
+      - name: Build Watch app
+        run: xcodebuild -project WristControl.xcodeproj -scheme WristControlWatch -destination 'generic/platform=watchOS' CODE_SIGNING_ALLOWED=NO build

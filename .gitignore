@@ -1,0 +1,6 @@
+.DS_Store
+WristControl.xcodeproj/
+Config/
+DerivedData/
+__pycache__/
+*.pyc
